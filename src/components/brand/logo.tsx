@@ -22,8 +22,10 @@ export function Logo({ className, tone = "dark" }: { className?: string; tone?: 
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>
       <LogoMark className={tone === "light" ? "[&_rect]:fill-white/10" : undefined} />
+      {/* Volt is the one accent. On dark it colours the text; on light it becomes a
+          marker behind ink text, because volt text has no contrast on paper. */}
       <span className="display text-[1.6rem] leading-none">
-        Pick<span className={tone === "light" ? "text-brand" : "text-court"}>Arena</span>
+        Pick<span className={tone === "light" ? "text-brand" : "rounded-[3px] bg-brand pl-px pr-1 text-ink"}>Arena</span>
       </span>
     </span>
   );

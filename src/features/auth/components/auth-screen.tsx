@@ -1,5 +1,3 @@
-import Link from "next/link";
-import { Logo } from "@/components/brand/logo";
 import { Photo } from "@/components/brand/photo";
 import { PHOTOS } from "@/lib/photos";
 import { AuthForm } from "./auth-form";
@@ -21,7 +19,6 @@ export function AuthScreen({ mode, next }: { mode: "login" | "register"; next: s
       </div>
       <div className="flex items-center justify-center px-6 py-10 sm:px-10">
         <div className="w-full max-w-md">
-          <Link href="/" className="mb-8 hidden lg:inline-flex"><Logo /></Link>
           <h2 className="display text-5xl">{isLogin ? "Sign in" : "Create account"}</h2>
           <p className="mb-8 mt-2 text-muted-foreground">
             {isLogin ? "Good to see you again." : "Free forever. No membership fees."}

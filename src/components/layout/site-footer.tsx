@@ -23,7 +23,12 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <p className="container-page py-6 text-xs">© {new Date().getFullYear()} PickArena SG · Made for the kitchen line.</p>
+        <p className="container-page py-6 text-xs">
+          © {new Date().getFullYear()} PickArena · Powered by{" "}
+          <a href="https://terapin.id" target="_blank" rel="noopener noreferrer" className="font-semibold text-white/80 hover:text-brand">
+            terapin.id
+          </a>
+        </p>
       </div>
     </footer>
   );
