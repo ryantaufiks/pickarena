@@ -64,3 +64,11 @@ export async function assertVenueInOrg(venueId: string, orgId: string) {
   if (!venue) throw new Error("Venue not found in this organization");
   return venue;
 }
+
+/** Platform-level pages and actions: super admins only. */
+export async function requireSuperAdmin(next = "/admin"): Promise<SessionUser> {
+  const user = await getCurrentUser();
+  if (!user) redirect(`/login?next=${encodeURIComponent(next)}`);
+  if (!user.isSuperAdmin) notFound();
+  return user;
+}

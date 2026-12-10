@@ -1,0 +1,18 @@
+[Unit]
+Description=PickArena (Next.js production server)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/arsyadev1/sportsclub
+Environment=NODE_ENV=production
+Environment=PORT=3070
+Environment=HOSTNAME=127.0.0.1
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -p 3070 -H 127.0.0.1
+Restart=always
+RestartSec=3
+TimeoutStopSec=20
+
+[Install]
+WantedBy=default.target

@@ -50,7 +50,9 @@ Order (online checkout via HitPay, or walk-in paid at the counter) ─ Booking[]
 
 ## Payments (HitPay)
 
-* No `HITPAY_API_KEY` → built-in **mock checkout** (`/pay/mock/:id`) for local testing.
+* No `HITPAY_API_KEY` → built-in **mock checkout** (`/pay/mock/:id`) for local testing. In
+  production it is disabled unless `ALLOW_MOCK_PAYMENTS="true"`; venues without keys then refuse
+  online bookings instead of confirming them for free.
 * Set `HITPAY_API_KEY` / `HITPAY_SALT` (sandbox) to use the real HitPay Payment Request API.
   Each organization can also store its own keys (Admin → Settings) so payouts go straight to the owner.
 * Confirmation happens two ways: the webhook `POST /api/webhooks/hitpay` (HMAC-verified,
@@ -78,6 +80,44 @@ src/
   lib/                 db, env validation, money, time (Asia/Singapore)
 prisma/                schema, migrations, seed
 ```
+
+## User management & security
+
+Super admins get **Admin → Users** (`/admin/users`):
+
+* Search and filter every account by role (super admin / owner / manager / staff / player) and status.
+* Create accounts — optionally straight into an organization as owner, manager or staff. Leave the
+  password blank to generate a strong temporary one (shown once) and force a change at first sign-in.
+* Per user: edit profile, change platform role, add/remove organization memberships and change
+  their role, reset password, sign out everywhere, suspend/reactivate, delete (only without bookings).
+* Guard rails: you can't demote, suspend or delete yourself; the last active super admin and the
+  last owner of an organization are protected.
+* Every change is written to an **audit log** shown on the user's page (who, what, when, sign-in IP).
+
+Everyone can change their own password and profile at `/account/security`. Sessions are
+versioned JWTs: a password change/reset, role change, suspension or "sign out everywhere" bumps
+the user's `sessionVersion`, which invalidates every existing cookie immediately. Sign-in is
+rate limited per IP and per IP+email (in-memory; use a shared store if you run several instances).
+
+> The seed's demo accounts share a public password. On any internet-facing deployment, reset
+> their passwords (or suspend/delete them) from Admin → Users.
+
+## Deployment
+
+Production runs `next start` behind a reverse proxy or tunnel (this deployment: Cloudflare Tunnel →
+`127.0.0.1:3070`).
+
+```bash
+pnpm install && pnpm prisma migrate deploy && pnpm build
+cp deploy/pickarena.service ~/.config/systemd/user/   # adjust WorkingDirectory
+systemctl --user daemon-reload && systemctl --user enable --now pickarena
+loginctl enable-linger "$USER"                       # keep it running without a login session
+```
+
+* Set `APP_URL` to the public https URL and a strong `AUTH_SECRET` (`openssl rand -hex 32`).
+* Cookies are `Secure` in production, so serve the site over https.
+* After pulling changes: `pnpm build && systemctl --user restart pickarena`. Logs: `journalctl --user -u pickarena -f`.
+* `pnpm dev` uses the same port — stop the service first if you need the dev server.
 
 ## Scripts
 

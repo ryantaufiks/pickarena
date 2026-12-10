@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
-import { Logo } from "@/components/brand/logo";
 import { listManagedOrgs } from "@/features/admin/access";
 import { CreateOrgForm } from "@/features/admin/components/create-org-form";
 import { Panel } from "@/features/admin/components/panel";
@@ -9,7 +8,7 @@ import { PageHeader } from "@/features/admin/components/page-header";
 import { listAllOrgsWithCounts } from "@/features/admin/queries";
 import { requireUser } from "@/features/auth/session";
 
-export const metadata = { title: { absolute: "Admin · PickArena" } };
+export const metadata = { title: "Organizations" };
 
 /** Entry point: venue owners jump straight to their org; super admins get the platform overview. */
 export default async function AdminIndexPage() {
@@ -20,10 +19,9 @@ export default async function AdminIndexPage() {
   const detailed = user.isSuperAdmin ? await listAllOrgsWithCounts() : null;
 
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-6 p-6 lg:p-10">
-      <Link href="/"><Logo /></Link>
+    <>
       <PageHeader
-        title={user.isSuperAdmin ? "Platform overview" : "Your organizations"}
+        title={user.isSuperAdmin ? "Organizations" : "Your organizations"}
         description={user.isSuperAdmin ? "All venue owners on PickArena." : undefined}
       />
       <div className="grid gap-4 md:grid-cols-2">
@@ -51,6 +49,6 @@ export default async function AdminIndexPage() {
           <CreateOrgForm />
         </Panel>
       )}
-    </main>
+    </>
   );
 }

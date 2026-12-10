@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/features/auth/session";
 import { markOrderFailed, markOrderPaid, startPayment } from "@/features/payments/service";
 import { db } from "@/lib/db";
+import { env } from "@/lib/env";
 import type { ActionState } from "@/lib/action-state";
 import { BookingError } from "./errors";
 import { checkoutSchema } from "./schemas";
@@ -55,6 +56,7 @@ export async function cancelOrderAction(orderId: string): Promise<ActionState> {
 export async function mockPaymentAction(orderId: string, outcome: "success" | "fail") {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  if (!env.MOCK_PAYMENTS) redirect("/bookings");
   const order = await db.order.findFirst({ where: { id: orderId, userId: user.id, provider: "MOCK" } });
   if (!order) redirect("/bookings");
 

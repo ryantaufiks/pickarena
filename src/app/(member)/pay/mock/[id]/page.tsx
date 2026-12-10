@@ -4,6 +4,7 @@ import { SubmitButton } from "@/components/forms/submit-button";
 import { requireUser } from "@/features/auth/session";
 import { mockPaymentAction } from "@/features/booking/actions";
 import { getOrderForUser } from "@/features/booking/queries";
+import { env } from "@/lib/env";
 import { formatMoney } from "@/lib/money";
 import { formatDate, formatTime } from "@/lib/time";
 
@@ -11,6 +12,7 @@ export const metadata = { title: "Test checkout" };
 
 /** Stand-in for the HitPay hosted checkout when no API key is configured. */
 export default async function MockCheckoutPage({ params }: { params: Promise<{ id: string }> }) {
+  if (!env.MOCK_PAYMENTS) notFound();
   const { id } = await params;
   const user = await requireUser(`/pay/mock/${id}`);
   const order = await getOrderForUser(id, user.id);

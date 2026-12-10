@@ -70,6 +70,11 @@ export async function createPendingOrder(userId: string, input: CheckoutInput) {
   const bookings = mergeAdjacent(drafts);
   const totalCents = bookings.reduce((sum, b) => sum + b.priceCents, 0);
 
+  const provider = env.HITPAY_API_KEY || (await orgHasHitpay(venue.orgId)) ? "HITPAY" : "MOCK";
+  if (provider === "MOCK" && !env.MOCK_PAYMENTS) {
+    throw new BookingError("Online booking isn't available at this venue yet — please contact the venue");
+  }
+
   await releaseExpiredHolds();
 
   try {
@@ -79,7 +84,7 @@ export async function createPendingOrder(userId: string, input: CheckoutInput) {
         userId,
         venueId: venue.id,
         totalCents,
-        provider: env.HITPAY_API_KEY || (await orgHasHitpay(venue.orgId)) ? "HITPAY" : "MOCK",
+        provider,
         expiresAt: new Date(now + env.BOOKING_HOLD_MINUTES * 60_000),
         bookings: {
           create: bookings.map((b) => ({

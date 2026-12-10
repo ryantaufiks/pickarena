@@ -9,6 +9,13 @@ const schema = z.object({
   HITPAY_API_KEY: z.string().optional().default(""),
   HITPAY_SALT: z.string().optional().default(""),
   BOOKING_HOLD_MINUTES: z.coerce.number().int().positive().default(15),
+  /** Simulated checkout for venues without HitPay. Always on in dev; opt-in in production. */
+  ALLOW_MOCK_PAYMENTS: z.enum(["true", "false"]).optional(),
 });
 
-export const env = schema.parse(process.env);
+const parsed = schema.parse(process.env);
+
+export const env = {
+  ...parsed,
+  MOCK_PAYMENTS: parsed.ALLOW_MOCK_PAYMENTS ? parsed.ALLOW_MOCK_PAYMENTS === "true" : process.env.NODE_ENV !== "production",
+};

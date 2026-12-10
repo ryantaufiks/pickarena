@@ -29,10 +29,38 @@ model User {
   platformRole PlatformRole @default(USER)
   createdAt    DateTime     @default(now()) @db.Timestamptz(3)
 
+  /// Set when an admin suspends the account; suspended users cannot sign in.
+  disabledAt         DateTime? @db.Timestamptz(3)
+  /// Bumped to revoke every existing session (password reset, suspend, sign out everywhere).
+  sessionVersion     Int       @default(0)
+  /// Set after an admin reset; the user is asked to choose a new password.
+  mustChangePassword Boolean   @default(false)
+  passwordChangedAt  DateTime? @db.Timestamptz(3)
+  lastLoginAt        DateTime? @db.Timestamptz(3)
+
   memberships   OrgMember[]
   orders        Order[]      @relation("OrderCustomer")
   createdOrders Order[]      @relation("OrderCreatedBy")
   courtBlocks   CourtBlock[]
+  auditActions  AuditLog[]   @relation("AuditActor")
+  auditEntries  AuditLog[]   @relation("AuditTarget")
+}
+
+/// Who did what to which account. Written by user-management and security actions.
+model AuditLog {
+  id           String   @id @default(cuid())
+  actorId      String?
+  targetUserId String?
+  action       String
+  /// Small JSON payload, e.g. { "from": "USER", "to": "SUPER_ADMIN" }. Never secrets.
+  meta         Json?
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  actor  User? @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  target User? @relation("AuditTarget", fields: [targetUserId], references: [id], onDelete: SetNull)
+
+  @@index([targetUserId, createdAt])
+  @@index([createdAt])
 }
 
 // ─── Tenancy: Organization (owner) → Venue (site) → Court ───────────────────

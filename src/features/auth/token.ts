@@ -5,7 +5,8 @@ import { jwtVerify, SignJWT } from "jose";
 export const SESSION_COOKIE = "pa_session";
 export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
 
-export type SessionPayload = { sub: string };
+/** `v` is the user's sessionVersion at sign-in; a bump on the user revokes the token. */
+export type SessionPayload = { sub: string; v: number };
 
 function secretKey(): Uint8Array {
   const secret = process.env.AUTH_SECRET;
@@ -25,7 +26,8 @@ export async function verifySessionToken(token: string | undefined): Promise<Ses
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, secretKey(), { algorithms: ["HS256"] });
-    return typeof payload.sub === "string" ? { sub: payload.sub } : null;
+    if (typeof payload.sub !== "string") return null;
+    return { sub: payload.sub, v: typeof payload.v === "number" ? payload.v : 0 };
   } catch {
     return null;
   }

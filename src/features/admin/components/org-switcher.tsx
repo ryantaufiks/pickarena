@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Check, ChevronsUpDown, LayoutGrid } from "lucide-react";
+import { Check, ChevronsUpDown, LayoutGrid, Users } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -39,8 +39,12 @@ export function OrgSwitcher({ orgs, current, isSuperAdmin }: { orgs: Org[]; curr
         {isSuperAdmin && (
           <>
             <DropdownMenuSeparator />
+            <DropdownMenuLabel>Platform</DropdownMenuLabel>
             <DropdownMenuItem asChild>
-              <Link href="/admin"><LayoutGrid className="size-4" /> Platform overview</Link>
+              <Link href="/admin"><LayoutGrid className="size-4" /> All organizations</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/admin/users"><Users className="size-4" /> User management</Link>
             </DropdownMenuItem>
           </>
         )}

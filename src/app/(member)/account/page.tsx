@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarCheck, ChevronRight, LayoutDashboard, LogOut, Mail, Phone } from "lucide-react";
+import { CalendarCheck, ChevronRight, LayoutDashboard, LogOut, Mail, Phone, ShieldCheck } from "lucide-react";
 import { PageBanner } from "@/components/layout/page-banner";
 import { hasAdminAccess } from "@/features/admin/access";
 import { logoutAction } from "@/features/auth/actions";
@@ -25,6 +25,9 @@ export default async function AccountPage() {
           {user.phone && <p className={row}><Phone className="size-5 text-court" />{user.phone}</p>}
         </div>
         <div className="divide-y overflow-hidden rounded-3xl bg-card ring-1 ring-border">
+          <Link href="/account/security" className={row}>
+            <ShieldCheck className="size-5 text-court" /><span className="flex-1">Profile &amp; security</span><ChevronRight className="size-4 text-muted-foreground" />
+          </Link>
           <Link href="/bookings" className={row}>
             <CalendarCheck className="size-5 text-court" /><span className="flex-1">My bookings</span><ChevronRight className="size-4 text-muted-foreground" />
           </Link>
