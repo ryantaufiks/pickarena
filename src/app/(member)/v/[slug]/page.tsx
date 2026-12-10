@@ -6,6 +6,7 @@ import { Photo } from "@/components/brand/photo";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { getAvailability } from "@/features/booking/availability";
 import { EventCard } from "@/features/venues/components/event-card";
+import { VenueGallery } from "@/features/venues/components/venue-gallery";
 import { NextSlotsCard } from "@/features/venues/components/next-slots-card";
 import { PriceTable } from "@/features/venues/components/price-table";
 import { getVenueBySlug } from "@/features/venues/queries";
@@ -92,6 +93,12 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
             ))}
           </nav>
 
+          {venue.photos.length > 0 && (
+            <section className="flex flex-col gap-4" aria-label="Photos">
+              <VenueGallery photos={venue.photos} venueName={venue.name} />
+            </section>
+          )}
+
           {venue.description && (
             <section className="flex flex-col gap-4">
               <p className="eyebrow text-court">The venue</p>
@@ -123,11 +130,18 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
             <SectionHeading eyebrow="Facilities" title="Courts" />
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {venue.courts.map((court, i) => (
-                <div key={court.id} className="relative overflow-hidden rounded-2xl bg-card p-5 ring-1 ring-border">
-                  <span className="display absolute -right-1 -top-3 text-7xl text-ink/5">{i + 1}</span>
-                  {court.surface === "INDOOR" ? <Warehouse className="size-5 text-court" /> : <Sun className="size-5 text-court" />}
-                  <p className="mt-4 font-semibold">{court.name}</p>
-                  <p className="text-sm capitalize text-muted-foreground">{court.surface.toLowerCase()} · cushioned acrylic</p>
+                <div key={court.id} className="relative overflow-hidden rounded-2xl bg-card ring-1 ring-border">
+                  {court.imageUrl && (
+                    <div className="relative aspect-[4/3] bg-secondary">
+                      <Photo src={court.imageUrl} alt={court.name} width={480} />
+                    </div>
+                  )}
+                  <div className="relative p-5">
+                    {!court.imageUrl && <span className="display absolute -right-1 -top-3 text-7xl text-ink/5">{i + 1}</span>}
+                    {court.surface === "INDOOR" ? <Warehouse className="size-5 text-court" /> : <Sun className="size-5 text-court" />}
+                    <p className="mt-4 font-semibold">{court.name}</p>
+                    <p className="text-sm capitalize text-muted-foreground">{court.surface.toLowerCase()} · cushioned acrylic</p>
+                  </div>
                 </div>
               ))}
             </div>

@@ -115,6 +115,7 @@ export function getOrgVenue(orgId: string, venueId: string) {
     include: {
       courts: { orderBy: { sortOrder: "asc" }, include: { _count: { select: { bookings: true } } } },
       priceRules: { orderBy: [{ priority: "desc" }, { startHour: "asc" }] },
+      photos: { orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }], select: { id: true, url: true } },
       _count: { select: { orders: true, events: true } },
     },
   });

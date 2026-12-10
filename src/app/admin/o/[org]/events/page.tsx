@@ -9,6 +9,7 @@ import { PageHeader } from "@/features/admin/components/page-header";
 import { Panel } from "@/features/admin/components/panel";
 import { listOrgEvents, listOrgVenues } from "@/features/admin/queries";
 import { cn } from "@/lib/utils";
+import { Photo } from "@/components/brand/photo";
 import { formatDate, formatTime, todayIn } from "@/lib/time";
 
 export const metadata = { title: "Events" };
@@ -36,6 +37,11 @@ export default async function AdminEventsPage({ params }: { params: Promise<{ or
         <span className="eyebrow text-[9px]">{formatDate(event.startsAt, event.venue.timezone, "MMM")}</span>
         <span className="display text-2xl leading-none">{formatDate(event.startsAt, event.venue.timezone, "d")}</span>
       </div>
+      {event.imageUrl && (
+        <div className="relative hidden h-14 w-11 shrink-0 overflow-hidden rounded-lg bg-secondary sm:block">
+          <Photo src={event.imageUrl} width={88} height={112} />
+        </div>
+      )}
       <div className="min-w-0 flex-1">
         <p className="font-medium">{event.title}</p>
         <p className="truncate text-sm text-muted-foreground">

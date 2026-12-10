@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { deleteFolder } from "@/lib/uploads";
 import type { ActionState } from "@/lib/action-state";
 import { assertVenueInOrg, requireOrgAccess } from "../access";
 import { courtSchema, priceRuleSchema, venueSchema } from "../schemas";
@@ -115,6 +116,7 @@ export async function deleteCourtAction(orgSlug: string, courtId: string): Promi
   }
 
   await db.court.delete({ where: { id: court.id } });
+  await deleteFolder(`courts/${court.id}`);
   revalidatePath(`/admin/o/${orgSlug}`, "layout");
   return { ok: true, message: `${court.name} deleted` };
 }
@@ -185,7 +187,7 @@ export async function deleteVenueAction(orgSlug: string, venueId: string, confir
   const { org } = await requireOrgAccess(orgSlug, "OWNER");
   const venue = await db.venue.findFirst({
     where: { id: venueId, orgId: org.id },
-    select: { id: true, name: true, _count: { select: { orders: true } } },
+    select: { id: true, name: true, courts: { select: { id: true } }, _count: { select: { orders: true } } },
   });
   if (!venue) return { error: "Venue not found" };
   if (confirmName.trim() !== venue.name) return { error: "Type the venue name exactly to confirm" };
@@ -194,6 +196,11 @@ export async function deleteVenueAction(orgSlug: string, venueId: string, confir
   }
 
   await db.venue.delete({ where: { id: venue.id } });
+  await Promise.all([
+    deleteFolder(`venues/${venue.id}`),
+    deleteFolder(`events/${venue.id}`),
+    ...venue.courts.map((c) => deleteFolder(`courts/${c.id}`)),
+  ]);
   revalidatePath(`/admin/o/${orgSlug}`, "layout");
   redirect(`/admin/o/${orgSlug}/venues?deleted=${encodeURIComponent(venue.name)}`);
 }

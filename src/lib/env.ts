@@ -11,6 +11,8 @@ const schema = z.object({
   BOOKING_HOLD_MINUTES: z.coerce.number().int().positive().default(15),
   /** Simulated checkout for venues without HitPay. Always on in dev; opt-in in production. */
   ALLOW_MOCK_PAYMENTS: z.enum(["true", "false"]).optional(),
+  /** Where uploaded images are stored (served at /media). Back this up with the database. */
+  UPLOAD_DIR: z.string().optional().default("storage/uploads"),
   /** Web Push keys (npx web-push generate-vapid-keys). Push is off when unset. */
   VAPID_PUBLIC_KEY: z.string().optional().default(""),
   VAPID_PRIVATE_KEY: z.string().optional().default(""),

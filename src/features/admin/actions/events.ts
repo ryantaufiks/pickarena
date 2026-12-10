@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
+import { deleteImage, filesFrom, storeImage, UploadError } from "@/lib/uploads";
 import type { ActionState } from "@/lib/action-state";
 import { fromZonedTime } from "date-fns-tz";
 import { assertVenueInOrg, requireOrgAccess } from "../access";
@@ -19,15 +20,28 @@ export async function createEventAction(orgSlug: string, _: ActionState, formDat
   const startsAt = fromZonedTime(`${date}T${time}:00`, venue.timezone);
   if (startsAt <= new Date()) return { fieldErrors: { date: ["Pick a date and time in the future"] } };
 
-  await db.event.create({ data: { venueId, title, subtitle: subtitle || null, startsAt } });
+  const [image] = filesFrom(formData, "image");
+  let imageUrl: string | null = null;
+  if (image) {
+    try {
+      imageUrl = (await storeImage(image, `events/${venueId}`)).url;
+    } catch (error) {
+      if (error instanceof UploadError) return { fieldErrors: { image: [error.message] } };
+      throw error;
+    }
+  }
+
+  await db.event.create({ data: { venueId, title, subtitle: subtitle || null, startsAt, imageUrl } });
   revalidatePath(`/admin/o/${orgSlug}/events`);
   return { ok: true, message: "Event published" };
 }
 
 export async function deleteEventAction(orgSlug: string, eventId: string): Promise<ActionState> {
   const { org } = await requireOrgAccess(orgSlug, "MANAGER");
-  const { count } = await db.event.deleteMany({ where: { id: eventId, venue: { orgId: org.id } } });
-  if (!count) return { error: "Event not found" };
+  const event = await db.event.findFirst({ where: { id: eventId, venue: { orgId: org.id } }, select: { imageUrl: true } });
+  if (!event) return { error: "Event not found" };
+  await db.event.delete({ where: { id: eventId } });
+  await deleteImage(event.imageUrl);
   revalidatePath(`/admin/o/${orgSlug}/events`);
   return { ok: true, message: "Event removed" };
 }

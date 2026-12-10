@@ -20,6 +20,7 @@ export async function getVenueBySlug(slug: string) {
     include: {
       org: { select: { id: true, name: true } },
       courts: { where: { isActive: true }, orderBy: { sortOrder: "asc" } },
+      photos: { orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }], select: { id: true, url: true, width: true, height: true } },
       priceRules: { orderBy: [{ priority: "desc" }, { startHour: "asc" }] },
       events: {
         where: { isPublished: true, startsAt: { gte: new Date() } },

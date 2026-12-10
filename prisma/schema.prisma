@@ -115,6 +115,7 @@ model Venue {
   area           String
   address        String
   description    String?
+  /// Cover photo (an uploaded /media URL or an external image URL).
   imageUrl       String?
   timezone       String   @default("Asia/Singapore")
   openHour       Int      @default(7)
@@ -129,8 +130,24 @@ model Venue {
   priceRules PriceRule[]
   events     Event[]
   orders     Order[]
+  photos     VenuePhoto[]
 
   @@index([orgId])
+}
+
+/// Gallery photo for a venue, stored under /media.
+model VenuePhoto {
+  id        String   @id @default(cuid())
+  venueId   String
+  url       String
+  width     Int
+  height    Int
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+
+  @@index([venueId, sortOrder])
 }
 
 enum CourtSurface {
@@ -145,6 +162,7 @@ model Court {
   surface   CourtSurface @default(INDOOR)
   isActive  Boolean      @default(true)
   sortOrder Int          @default(0)
+  imageUrl  String?
 
   venue    Venue        @relation(fields: [venueId], references: [id], onDelete: Cascade)
   bookings Booking[]

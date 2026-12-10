@@ -55,8 +55,9 @@ export function VenueForm({ action, venue, submitLabel }: Props) {
         <Switch name="isPublished" defaultChecked={venue?.isPublished ?? true} />
         Visible to players and open for booking
       </label>
-      <div className="sm:col-span-2">
+      <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
         <SubmitButton pending={pending} className="h-11 rounded-xl px-5">{submitLabel}</SubmitButton>
+        {!venue && <p className="text-xs text-muted-foreground">Next you&apos;ll add courts, pricing and photos.</p>}
       </div>
     </form>
   );

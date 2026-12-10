@@ -19,6 +19,8 @@ export const PHOTOS = {
 } as const;
 
 export function photoUrl(src: string, width: number, height?: number): string {
+  // Uploaded images come in two sizes; use the small one for cards and thumbnails.
+  if (src.startsWith("/media/")) return width <= 800 ? src.replace(/\.webp$/, "-sm.webp") : src;
   if (!src.startsWith("https://images.unsplash.com/")) return src;
   const params = new URLSearchParams({ w: String(width), q: "70", auto: "format", fit: "crop" });
   if (height) params.set("h", String(height));

@@ -14,7 +14,17 @@ import {
   updatePriceRuleAction,
   updateVenueAction,
 } from "@/features/admin/actions/venues";
+import {
+  deleteVenuePhotoAction,
+  moveVenuePhotoAction,
+  removeCourtPhotoAction,
+  removeVenueCoverAction,
+  setVenueCoverAction,
+  uploadCourtPhotoAction,
+  uploadVenuePhotosAction,
+} from "@/features/admin/actions/media";
 import { ActionButton } from "@/features/admin/components/action-button";
+import { CourtPhoto } from "@/features/admin/components/court-photo";
 import { CourtForm } from "@/features/admin/components/court-form";
 import { DeleteVenueButton } from "@/features/admin/components/delete-venue-button";
 import { EditCourtButton, EditPriceRuleButton } from "@/features/admin/components/edit-buttons";
@@ -23,6 +33,7 @@ import { Panel } from "@/features/admin/components/panel";
 import { PageHeader } from "@/features/admin/components/page-header";
 import { PriceRuleForm } from "@/features/admin/components/price-rule-form";
 import { VenueForm } from "@/features/admin/components/venue-form";
+import { VenuePhotos } from "@/features/admin/components/venue-photos";
 import { getOrgVenue } from "@/features/admin/queries";
 import { formatMoney } from "@/lib/money";
 import { formatMinutes } from "@/lib/time";
@@ -55,20 +66,40 @@ export default async function AdminVenueDetailPage({ params }: { params: Promise
         }
       />
 
+      <Panel title="Photos" description="Players see the cover on venue cards and the full gallery on your venue page.">
+        <VenuePhotos
+          photos={venue.photos}
+          coverUrl={venue.imageUrl}
+          upload={uploadVenuePhotosAction.bind(null, org.slug, venue.id)}
+          setCover={setVenueCoverAction.bind(null, org.slug)}
+          remove={deleteVenuePhotoAction.bind(null, org.slug)}
+          move={moveVenuePhotoAction.bind(null, org.slug)}
+          removeCover={removeVenueCoverAction.bind(null, org.slug, venue.id)}
+        />
+      </Panel>
+
       <Panel title="Details">
         <VenueForm action={updateVenueAction.bind(null, org.slug, venue.id)} venue={venue} submitLabel="Save changes" />
       </Panel>
 
-      <Panel title="Courts" description="Switch a court off to stop new bookings — its history stays. Only never-booked courts can be deleted.">
+      <Panel title="Courts" description="Tap the thumbnail to add a court photo. Switch a court off to stop new bookings — its history stays. Only never-booked courts can be deleted.">
         <div className="flex flex-col gap-5">
         <ul className="divide-y rounded-2xl border">
           {venue.courts.map((court) => (
-            <li key={court.id} className="flex items-center justify-between px-4 py-3">
-              <div>
+            <li key={court.id} className="flex items-center justify-between gap-3 px-4 py-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <CourtPhoto
+                  courtName={court.name}
+                  imageUrl={court.imageUrl}
+                  upload={uploadCourtPhotoAction.bind(null, org.slug, court.id)}
+                  remove={removeCourtPhotoAction.bind(null, org.slug, court.id)}
+                />
+                <div className="min-w-0">
                 <p className="font-medium">{court.name}</p>
                 <p className="text-xs text-muted-foreground">
                   {court.surface === "INDOOR" ? "Indoor" : "Outdoor"} · {court.isActive ? "Open for booking" : "Closed"}
                 </p>
+                </div>
               </div>
               <div className="flex items-center gap-1">
                 <CourtToggle checked={court.isActive} action={toggleCourtAction.bind(null, org.slug, court.id)} />

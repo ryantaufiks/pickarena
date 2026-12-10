@@ -102,6 +102,20 @@ rate limited per IP and per IP+email (in-memory; use a shared store if you run s
 > The seed's demo accounts share a public password. On any internet-facing deployment, reset
 > their passwords (or suspend/delete them) from Admin → Users.
 
+## Photos
+
+Managers upload photos in **Admin → Venues → (venue)**: a gallery of up to 12 photos per venue
+(pick the cover, reorder, delete), one photo per court (tap the court's thumbnail), and an
+optional image per event. Players see the cover on venue cards and the venue hero, a gallery
+with a full-screen viewer, and court photos under Facilities.
+
+* The browser downsizes photos before upload (so large phone photos and iPhone HEIC work);
+  the server re-encodes every image with sharp to WebP (2000 px + 720 px), applies EXIF
+  rotation and strips all metadata including GPS. Non-images are rejected.
+* Files live in `UPLOAD_DIR` (default `storage/uploads`, git-ignored) and are served from
+  `/media/...` with immutable caching. Deleting a photo, court, event or venue removes its files.
+* **Back up `UPLOAD_DIR` together with the database.**
+
 ## Push notifications
 
 Web Push (VAPID) through the service worker — no third-party service. Users opt in per device
