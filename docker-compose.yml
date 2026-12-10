@@ -1,15 +1,15 @@
 services:
   db:
     image: postgres:16-alpine
-    container_name: picklehub-db
+    container_name: pickarena-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: picklehub
-      POSTGRES_PASSWORD: picklehub
-      POSTGRES_DB: picklehub
+      POSTGRES_USER: pickarena
+      POSTGRES_PASSWORD: pickarena
+      POSTGRES_DB: pickarena
     ports:
       - "127.0.0.1:5446:5432"
     volumes:
-      - picklehub-pg:/var/lib/postgresql/data
+      - pickarena-pg:/var/lib/postgresql/data
 volumes:
-  picklehub-pg:
+  pickarena-pg:
