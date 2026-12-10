@@ -9,7 +9,7 @@ import { PageHeader } from "@/features/admin/components/page-header";
 import { listAllOrgsWithCounts } from "@/features/admin/queries";
 import { requireUser } from "@/features/auth/session";
 
-export const metadata = { title: { absolute: "Admin · PickleHub" } };
+export const metadata = { title: { absolute: "Admin · PickArena" } };
 
 /** Entry point: venue owners jump straight to their org; super admins get the platform overview. */
 export default async function AdminIndexPage() {
@@ -24,7 +24,7 @@ export default async function AdminIndexPage() {
       <Link href="/"><Logo /></Link>
       <PageHeader
         title={user.isSuperAdmin ? "Platform overview" : "Your organizations"}
-        description={user.isSuperAdmin ? "All venue owners on PickleHub." : undefined}
+        description={user.isSuperAdmin ? "All venue owners on PickArena." : undefined}
       />
       <div className="grid gap-4 md:grid-cols-2">
         {orgs.map((org) => {

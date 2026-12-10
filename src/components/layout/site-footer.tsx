@@ -23,7 +23,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <p className="container-page py-6 text-xs">© {new Date().getFullYear()} PickleHub SG · Made for the kitchen line.</p>
+        <p className="container-page py-6 text-xs">© {new Date().getFullYear()} PickArena SG · Made for the kitchen line.</p>
       </div>
     </footer>
   );

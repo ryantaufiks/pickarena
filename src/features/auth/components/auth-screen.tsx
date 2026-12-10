@@ -16,7 +16,7 @@ export function AuthScreen({ mode, next }: { mode: "login" | "register"; next: s
           {isLogin ? <>Ready to <span className="text-brand">rally?</span></> : <>Your court <span className="text-brand">awaits.</span></>}
         </h1>
         <p className="mt-4 hidden max-w-sm text-white/70 lg:block">
-          One account for every PickleHub venue in Singapore. Book in seconds, pay with PayNow or card.
+          One account for every PickArena venue in Singapore. Book in seconds, pay with PayNow or card.
         </p>
       </div>
       <div className="flex items-center justify-center px-6 py-10 sm:px-10">

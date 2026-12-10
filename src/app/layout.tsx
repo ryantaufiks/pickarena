@@ -13,10 +13,10 @@ const barlow = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
-  title: { default: "PickleHub SG", template: "%s · PickleHub SG" },
+  title: { default: "PickArena SG", template: "%s · PickArena SG" },
   description: "Book pickleball courts across Singapore in seconds.",
-  applicationName: "PickleHub SG",
-  appleWebApp: { capable: true, title: "PickleHub", statusBarStyle: "default" },
+  applicationName: "PickArena SG",
+  appleWebApp: { capable: true, title: "PickArena", statusBarStyle: "default" },
   icons: { icon: "/icons/icon.svg", apple: "/icons/icon-192.png" },
 };
 

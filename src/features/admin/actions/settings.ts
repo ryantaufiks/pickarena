@@ -38,7 +38,7 @@ export async function addMemberAction(orgSlug: string, _: ActionState, formData:
   if (!parsed.success) return validationFailed(parsed.error);
 
   const user = await db.user.findUnique({ where: { email: parsed.data.email } });
-  if (!user) return { fieldErrors: { email: ["No PickleHub account uses this email yet — ask them to sign up first"] } };
+  if (!user) return { fieldErrors: { email: ["No PickArena account uses this email yet — ask them to sign up first"] } };
 
   const existing = await db.orgMember.findUnique({ where: { orgId_userId: { orgId: org.id, userId: user.id } } });
   if (existing?.role === parsed.data.role) return { error: `${user.name} is already ${parsed.data.role.toLowerCase()}` };

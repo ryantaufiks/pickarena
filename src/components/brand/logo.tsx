@@ -23,7 +23,7 @@ export function Logo({ className, tone = "dark" }: { className?: string; tone?: 
     <span className={cn("inline-flex items-center gap-2", className)}>
       <LogoMark className={tone === "light" ? "[&_rect]:fill-white/10" : undefined} />
       <span className="display text-[1.6rem] leading-none">
-        Pickle<span className={tone === "light" ? "text-brand" : "text-court"}>Hub</span>
+        Pick<span className={tone === "light" ? "text-brand" : "text-court"}>Arena</span>
       </span>
     </span>
   );

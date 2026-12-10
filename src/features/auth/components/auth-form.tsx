@@ -33,7 +33,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next: str
         {mode === "login" ? "Sign in" : "Create account"}
       </SubmitButton>
       <p className="text-center text-sm text-muted-foreground">
-        {mode === "login" ? "New to PickleHub? " : "Already have an account? "}
+        {mode === "login" ? "New to PickArena? " : "Already have an account? "}
         <Link href={switchHref} className="font-semibold text-ink underline underline-offset-4">
           {mode === "login" ? "Create an account" : "Sign in"}
         </Link>

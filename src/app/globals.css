@@ -56,7 +56,7 @@
 }
 
 :root {
-  /* PickleHub — sporty urban: ink black, volt (ball-yellow) accent, warm paper */
+  /* PickArena — sporty urban: ink black, volt (ball-yellow) accent, warm paper */
   --ink: oklch(0.17 0.012 160);
   --paper: oklch(0.968 0.006 100);
   --background: oklch(0.968 0.006 100);

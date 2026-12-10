@@ -1,4 +1,4 @@
-# PickleHub SG — Pickleball Court Booking (PWA)
+# PickArena SG — Pickleball Court Booking (PWA)
 
 Multi-owner, multi-site court booking for Singapore. Next.js 15 (App Router) · TypeScript ·
 PostgreSQL + Prisma · Tailwind v4 + shadcn/ui · HitPay payments · installable PWA.
@@ -21,7 +21,7 @@ Demo accounts (local seed data, password is in `prisma/seed.ts`):
 | `player@example.com` | Player |
 | `owner@kallangpickle.sg` | Owner of Kallang Pickle Co. (2 venues) |
 | `owner@sentosapickle.sg` | Owner of Sentosa Paddle & Pickle (1 venue) |
-| `admin@picklehub.sg` | Platform super admin (all orgs, onboard new owners) |
+| `admin@pickarena.sg` | Platform super admin (all orgs, onboard new owners) |
 
 ## Domain model
 

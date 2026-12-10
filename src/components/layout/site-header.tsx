@@ -13,7 +13,7 @@ export async function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-white/10 bg-ink/95 text-white backdrop-blur supports-[backdrop-filter]:bg-ink/85">
       <div className="container-page flex h-16 items-center justify-between gap-6">
         <div className="flex items-center gap-8">
-          <Link href="/" aria-label="PickleHub home">
+          <Link href="/" aria-label="PickArena home">
             <Logo tone="light" />
           </Link>
           <DesktopNav showAdmin={showAdmin} />

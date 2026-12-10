@@ -10,7 +10,7 @@ import type { CourtBlockInput, WalkInInput } from "./schemas";
 
 function newReference(): string {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  return `PH-${Array.from(randomBytes(6), (b) => alphabet[b % alphabet.length]).join("")}`;
+  return `PA-${Array.from(randomBytes(6), (b) => alphabet[b % alphabet.length]).join("")}`;
 }
 
 async function venueWithCourt(orgId: string, venueId: string, courtId: string) {

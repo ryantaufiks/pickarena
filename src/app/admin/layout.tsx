@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { hasAdminAccess } from "@/features/admin/access";
 import { requireUser } from "@/features/auth/session";
 
-export const metadata = { title: { default: "Owner dashboard", template: "%s · PickleHub Admin" } };
+export const metadata = { title: { default: "Owner dashboard", template: "%s · PickArena Admin" } };
 export const dynamic = "force-dynamic";
 
 export default async function AdminRootLayout({ children }: { children: React.ReactNode }) {

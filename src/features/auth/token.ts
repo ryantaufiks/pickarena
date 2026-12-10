@@ -2,7 +2,7 @@ import { jwtVerify, SignJWT } from "jose";
 
 /** Edge-safe JWT helpers (used by both middleware and server code). */
 
-export const SESSION_COOKIE = "ph_session";
+export const SESSION_COOKIE = "pa_session";
 export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
 
 export type SessionPayload = { sub: string };

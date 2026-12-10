@@ -42,7 +42,7 @@ async function main() {
 
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
   const [superAdmin, owner1, owner2, member] = await Promise.all([
-    db.user.create({ data: { email: "admin@picklehub.sg", name: "Platform Admin", passwordHash, platformRole: "SUPER_ADMIN" } }),
+    db.user.create({ data: { email: "admin@pickarena.sg", name: "Platform Admin", passwordHash, platformRole: "SUPER_ADMIN" } }),
     db.user.create({ data: { email: "owner@kallangpickle.sg", name: "Marcus Tan", passwordHash } }),
     db.user.create({ data: { email: "owner@sentosapickle.sg", name: "Priya Nair", passwordHash } }),
     db.user.create({ data: { email: "player@example.com", name: "Alex Lim", phone: "+65 9123 4567", passwordHash } }),
@@ -133,7 +133,7 @@ async function main() {
   for (const [i, s] of samples.entries()) {
     await db.order.create({
       data: {
-        reference: `PH-SEED${i}`,
+        reference: `PA-SEED${i}`,
         userId: member.id,
         venueId: arena.id,
         totalCents: 3600,
@@ -159,7 +159,7 @@ async function main() {
   for (const [i, w] of [{ court: 2, hour: 9, name: "Daniel Koh" }, { court: 3, hour: 21, name: "Sarah Wong" }].entries()) {
     await db.order.create({
       data: {
-        reference: `PH-WALK${i}`,
+        reference: `PA-WALK${i}`,
         guestName: w.name,
         guestPhone: "+65 8123 4567",
         createdById: owner1.id,

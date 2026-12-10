@@ -33,7 +33,7 @@ export function VenueForm({ action, venue, submitLabel }: Props) {
   return (
     <form {...formProps} className="grid gap-4 sm:grid-cols-2">
       <Field label="Venue name" name="name" defaultValue={venue?.name} errors={errors.name} required />
-      <Field label="URL slug" name="slug" defaultValue={venue?.slug} errors={errors.slug} hint="picklehub.sg/v/<slug>" required />
+      <Field label="URL slug" name="slug" defaultValue={venue?.slug} errors={errors.slug} hint="pickarena.sg/v/<slug>" required />
       <Field label="Area" name="area" defaultValue={venue?.area} placeholder="e.g. Tampines" errors={errors.area} required />
       <Field label="Address" name="address" defaultValue={venue?.address} errors={errors.address} required />
       <div className="flex flex-col gap-1.5 sm:col-span-2">

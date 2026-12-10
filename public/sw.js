@@ -1,11 +1,11 @@
-/* PickleHub service worker.
+/* PickArena service worker.
  * - Static assets: cache-first, but ONLY for content-hashed files (production builds).
  *   Un-hashed files (next dev) always go to the network, so code is never stale.
  * - Navigations: network-first with an offline fallback.
  * - Booking/API data is never cached. */
-const VERSION = "v3";
-const STATIC_CACHE = `ph-static-${VERSION}`;
-const PAGE_CACHE = `ph-pages-${VERSION}`;
+const VERSION = "v4";
+const STATIC_CACHE = `pa-static-${VERSION}`;
+const PAGE_CACHE = `pa-pages-${VERSION}`;
 const OFFLINE_URL = "/offline";
 const HASHED = /[./-][0-9a-f]{8,}\.(?:js|css|woff2?)$/i;
 

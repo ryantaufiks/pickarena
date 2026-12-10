@@ -15,7 +15,7 @@ type BookingDraft = { courtId: string; start: number; end: number; priceCents: n
 function newReference(): string {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const bytes = randomBytes(6);
-  return `PH-${Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("")}`;
+  return `PA-${Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("")}`;
 }
 
 /** Joins back-to-back slots on the same court into a single booking. */

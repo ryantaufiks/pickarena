@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "PickleHub SG — Court Booking",
-    short_name: "PickleHub",
+    name: "PickArena SG — Court Booking",
+    short_name: "PickArena",
     description: "Book pickleball courts across Singapore.",
     start_url: "/",
     scope: "/",
