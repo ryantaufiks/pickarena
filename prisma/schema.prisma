@@ -1,0 +1,249 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Identity ────────────────────────────────────────────────────────────────
+
+enum PlatformRole {
+  USER
+  SUPER_ADMIN
+}
+
+enum OrgRole {
+  OWNER
+  MANAGER
+  STAFF
+}
+
+model User {
+  id           String       @id @default(cuid())
+  email        String       @unique
+  name         String
+  phone        String?
+  passwordHash String
+  platformRole PlatformRole @default(USER)
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+
+  memberships   OrgMember[]
+  orders        Order[]      @relation("OrderCustomer")
+  createdOrders Order[]      @relation("OrderCreatedBy")
+  courtBlocks   CourtBlock[]
+}
+
+// ─── Tenancy: Organization (owner) → Venue (site) → Court ───────────────────
+
+model Organization {
+  id           String   @id @default(cuid())
+  name         String
+  slug         String   @unique
+  // Optional per-owner HitPay credentials; falls back to platform env keys.
+  hitpayApiKey String?
+  hitpaySalt   String?
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  members OrgMember[]
+  venues  Venue[]
+}
+
+model OrgMember {
+  id     String  @id @default(cuid())
+  orgId  String
+  userId String
+  role   OrgRole @default(STAFF)
+
+  org  Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  user User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, userId])
+}
+
+model Venue {
+  id             String   @id @default(cuid())
+  orgId          String
+  name           String
+  slug           String   @unique
+  area           String
+  address        String
+  description    String?
+  imageUrl       String?
+  timezone       String   @default("Asia/Singapore")
+  openHour       Int      @default(7)
+  closeHour      Int      @default(23)
+  slotMinutes    Int      @default(60)
+  basePriceCents Int      @default(3000)
+  isPublished    Boolean  @default(true)
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  courts     Court[]
+  priceRules PriceRule[]
+  events     Event[]
+  orders     Order[]
+
+  @@index([orgId])
+}
+
+enum CourtSurface {
+  INDOOR
+  OUTDOOR
+}
+
+model Court {
+  id        String       @id @default(cuid())
+  venueId   String
+  name      String
+  surface   CourtSurface @default(INDOOR)
+  isActive  Boolean      @default(true)
+  sortOrder Int          @default(0)
+
+  venue    Venue        @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  bookings Booking[]
+  blocks   CourtBlock[]
+
+  @@index([venueId])
+}
+
+enum CourtBlockKind {
+  MAINTENANCE
+  COACHING
+  EVENT
+  PRIVATE
+  CLOSED
+}
+
+/// Time a court is unavailable for booking (maintenance, lessons, events…).
+/// Overlaps with other blocks are prevented by `court_block_no_overlap`; overlaps
+/// with active bookings by the `court_time_guard` trigger (see migration).
+model CourtBlock {
+  id          String         @id @default(cuid())
+  courtId     String
+  startAt     DateTime       @db.Timestamptz(3)
+  endAt       DateTime       @db.Timestamptz(3)
+  kind        CourtBlockKind
+  /// Shown to players for EVENT blocks; internal otherwise.
+  title       String?
+  note        String?
+  createdById String?
+  createdAt   DateTime       @default(now()) @db.Timestamptz(3)
+
+  court     Court @relation(fields: [courtId], references: [id], onDelete: Cascade)
+  createdBy User? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([courtId, startAt])
+}
+
+/// Hourly price for a time window on given weekdays (0 = Sunday … 6 = Saturday).
+/// Highest priority match wins; otherwise Venue.basePriceCents applies.
+model PriceRule {
+  id         String @id @default(cuid())
+  venueId    String
+  label      String
+  daysOfWeek Int[]
+  startHour  Int
+  endHour    Int
+  priceCents Int
+  priority   Int    @default(0)
+
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+
+  @@index([venueId])
+}
+
+model Event {
+  id          String   @id @default(cuid())
+  venueId     String
+  title       String
+  subtitle    String?
+  startsAt    DateTime @db.Timestamptz(3)
+  imageUrl    String?
+  isPublished Boolean  @default(true)
+
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+
+  @@index([venueId, startsAt])
+}
+
+// ─── Booking & payment ───────────────────────────────────────────────────────
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+  CANCELLED
+  REFUND_REQUIRED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  EXPIRED
+}
+
+enum PaymentProvider {
+  HITPAY
+  MOCK
+  /// Walk-in booking paid at the front desk.
+  COUNTER
+}
+
+model Order {
+  id               String          @id @default(cuid())
+  reference        String          @unique
+  /// Null for walk-in customers without an account (see guestName).
+  userId           String?
+  guestName        String?
+  guestPhone       String?
+  createdById      String?
+  venueId          String
+  totalCents       Int
+  currency         String          @default("SGD")
+  status           OrderStatus     @default(PENDING)
+  provider         PaymentProvider
+  paymentRequestId String?         @unique
+  paymentUrl       String?
+  paidAt           DateTime?       @db.Timestamptz(3)
+  expiresAt        DateTime        @db.Timestamptz(3)
+  createdAt        DateTime        @default(now()) @db.Timestamptz(3)
+
+  user      User?     @relation("OrderCustomer", fields: [userId], references: [id])
+  createdBy User?     @relation("OrderCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  venue     Venue     @relation(fields: [venueId], references: [id])
+  bookings  Booking[]
+
+  @@index([userId, createdAt])
+  @@index([venueId, createdAt])
+  @@index([status, expiresAt])
+}
+
+/// Overlaps per court are prevented in the database by an exclusion
+/// constraint (see migration `booking_no_overlap`).
+model Booking {
+  id         String        @id @default(cuid())
+  orderId    String
+  courtId    String
+  startAt    DateTime      @db.Timestamptz(3)
+  endAt      DateTime      @db.Timestamptz(3)
+  priceCents Int
+  status     BookingStatus @default(PENDING)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  court Court @relation(fields: [courtId], references: [id], onDelete: Cascade)
+
+  @@index([courtId, startAt])
+  @@index([orderId])
+}
+
+model WebhookEvent {
+  id         String   @id @default(cuid())
+  provider   String
+  payload    Json
+  verified   Boolean
+  receivedAt DateTime @default(now()) @db.Timestamptz(3)
+}
