@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, LogOut, Users } from "lucide-react";
+import { Bell, Building2, LogOut, Users } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { logoutAction } from "@/features/auth/actions";
 import { cn } from "@/lib/utils";
@@ -43,6 +43,9 @@ export function PlatformHeader({ user }: { user: { name: string; email: string; 
             <p className="text-sm font-medium leading-tight">{user.name}</p>
             <p className="text-xs text-white/50">{user.email}</p>
           </div>
+          <Link href="/account" aria-label="Notifications & account" className="grid size-9 place-items-center rounded-xl text-white/60 hover:bg-white/10 hover:text-white">
+            <Bell className="size-4" />
+          </Link>
           <form action={logoutAction}>
             <button aria-label="Sign out" className="grid size-9 place-items-center rounded-xl text-white/60 hover:bg-white/10 hover:text-white">
               <LogOut className="size-4" />

@@ -7,7 +7,9 @@ import { requireUser } from "@/features/auth/session";
 import { CancelOrderButton } from "@/features/booking/components/cancel-order-button";
 import { OrderStatusBadge } from "@/features/booking/components/order-status-badge";
 import { getOrderForUser } from "@/features/booking/queries";
+import { NotificationPrompt } from "@/features/notifications/components/notification-settings";
 import { syncOrderWithProvider } from "@/features/payments/service";
+import { env } from "@/lib/env";
 import { formatMoney } from "@/lib/money";
 import { formatDate, formatTime } from "@/lib/time";
 
@@ -64,6 +66,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         </div>
 
         <div className="flex flex-col gap-6 px-6 py-8 sm:px-10">
+          {order.status === "PAID" && <NotificationPrompt publicKey={env.VAPID_PUBLIC_KEY} />}
           {order.status === "PENDING" && (
             <p className="rounded-2xl bg-amber-100 px-4 py-3 text-sm text-amber-950">
               Your slots are held until <b>{formatTime(order.expiresAt, tz)}</b>. Complete payment to confirm.

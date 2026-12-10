@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ExternalLink, LogOut, Menu } from "lucide-react";
+import { Bell, ExternalLink, LogOut, Menu } from "lucide-react";
 import type { OrgRole } from "@prisma/client";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,9 @@ function SidebarBody({ orgs, current, user, onNavigate }: Props & { onNavigate?:
       <div className="mt-auto flex flex-col gap-1 border-t border-white/10 pt-4">
         <Link href="/" className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-white/55 hover:bg-white/5 hover:text-white">
           <ExternalLink className="size-4" /> Member app
+        </Link>
+        <Link href="/account" onClick={onNavigate} className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-white/55 hover:bg-white/5 hover:text-white">
+          <Bell className="size-4" /> Notifications &amp; account
         </Link>
         <form action={logoutAction}>
           <button className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm text-white/55 hover:bg-white/5 hover:text-white">

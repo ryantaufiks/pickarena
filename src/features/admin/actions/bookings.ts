@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import type { ActionState } from "@/lib/action-state";
+import { defer } from "@/features/notifications/defer";
+import { notifyCancelledByVenue, notifyRefunded } from "@/features/notifications/events";
 import { requireOrgAccess } from "../access";
 
 /**
@@ -13,7 +15,7 @@ export async function adminCancelOrderAction(orgSlug: string, orderId: string): 
   const { org } = await requireOrgAccess(orgSlug, "MANAGER");
   const order = await db.order.findFirst({
     where: { id: orderId, venue: { orgId: org.id } },
-    select: { status: true, provider: true },
+    select: { status: true, provider: true, userId: true },
   });
   if (!order) return { error: "Booking not found" };
   if (!["PENDING", "PAID"].includes(order.status)) return { error: "This booking is already closed" };
@@ -24,6 +26,7 @@ export async function adminCancelOrderAction(orgSlug: string, orderId: string): 
     db.order.update({ where: { id: orderId }, data: { status } }),
   ]);
   revalidatePath(`/admin/o/${orgSlug}`, "layout");
+  if (order.userId) defer(() => notifyCancelledByVenue(orderId, status === "REFUND_REQUIRED"));
   return {
     ok: true,
     message:
@@ -43,5 +46,6 @@ export async function markRefundedAction(orgSlug: string, orderId: string): Prom
   });
   if (!count) return { error: "Nothing to mark as refunded" };
   revalidatePath(`/admin/o/${orgSlug}`, "layout");
+  defer(() => notifyRefunded(orderId));
   return { ok: true, message: "Marked as refunded" };
 }

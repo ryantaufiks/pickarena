@@ -1,5 +1,8 @@
 import "server-only";
+import type { OrderStatus } from "@prisma/client";
 import { db } from "@/lib/db";
+import { defer } from "@/features/notifications/defer";
+import { notifyOrderConfirmed, notifyRefundRequired } from "@/features/notifications/events";
 import { env } from "@/lib/env";
 import { centsToDecimal } from "@/lib/money";
 import { formatDate } from "@/lib/time";
@@ -63,17 +66,20 @@ export async function startPayment(orderId: string): Promise<string> {
  * already expired and someone else took the slot, the order is flagged for refund.
  */
 export async function markOrderPaid(orderId: string) {
-  const order = await db.order.findUnique({ where: { id: orderId } });
-  if (!order || order.status === "PAID" || order.status === "REFUND_REQUIRED") return;
-
+  const open = { id: orderId, status: { notIn: ["PAID", "REFUND_REQUIRED"] as OrderStatus[] } };
   try {
-    await db.$transaction([
-      db.booking.updateMany({ where: { orderId }, data: { status: "CONFIRMED" } }),
-      db.order.update({ where: { id: orderId }, data: { status: "PAID", paidAt: new Date() } }),
-    ]);
+    // Conditional claim: webhook and redirect sync can race; only the winner notifies.
+    const claimed = await db.$transaction(async (tx) => {
+      const { count } = await tx.order.updateMany({ where: open, data: { status: "PAID", paidAt: new Date() } });
+      if (!count) return false;
+      await tx.booking.updateMany({ where: { orderId }, data: { status: "CONFIRMED" } });
+      return true;
+    });
+    if (claimed) defer(() => notifyOrderConfirmed(orderId));
   } catch (error) {
     if (!isOverlapViolation(error)) throw error;
-    await db.order.update({ where: { id: orderId }, data: { status: "REFUND_REQUIRED", paidAt: new Date() } });
+    const { count } = await db.order.updateMany({ where: open, data: { status: "REFUND_REQUIRED", paidAt: new Date() } });
+    if (count) defer(() => notifyRefundRequired(orderId));
   }
 }
 

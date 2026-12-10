@@ -2,8 +2,9 @@
  * - Static assets: cache-first, but ONLY for content-hashed files (production builds).
  *   Un-hashed files (next dev) always go to the network, so code is never stale.
  * - Navigations: network-first with an offline fallback.
- * - Booking/API data is never cached. */
-const VERSION = "v4";
+ * - Booking/API data is never cached.
+ * - Web Push: shows notifications and opens/focuses the app on tap. */
+const VERSION = "v5";
 const STATIC_CACHE = `pa-static-${VERSION}`;
 const PAGE_CACHE = `pa-pages-${VERSION}`;
 const OFFLINE_URL = "/offline";
@@ -46,3 +47,38 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)));
   }
 });
+
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { title: "PickArena", body: event.data ? event.data.text() : "" };
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.title || "PickArena", {
+      body: data.body || "",
+      icon: "/icons/icon-192.png",
+      badge: "/icons/badge-96.png",
+      tag: data.tag,
+      renotify: Boolean(data.tag),
+      data: { url: data.url || "/" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "/", self.location.origin);
+  if (target.origin !== self.location.origin) return;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((wins) => {
+      const win = wins.find((w) => new URL(w.url).origin === target.origin);
+      if (win) return win.focus().then((w) => (w || win).navigate(target.href));
+      return self.clients.openWindow(target.href);
+    }),
+  );
+});
+
+// Browser rotated the subscription: drop the old one; the app re-subscribes on next visit.
+self.addEventListener("pushsubscriptionchange", () => {});

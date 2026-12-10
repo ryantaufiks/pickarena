@@ -11,6 +11,11 @@ const schema = z.object({
   BOOKING_HOLD_MINUTES: z.coerce.number().int().positive().default(15),
   /** Simulated checkout for venues without HitPay. Always on in dev; opt-in in production. */
   ALLOW_MOCK_PAYMENTS: z.enum(["true", "false"]).optional(),
+  /** Web Push keys (npx web-push generate-vapid-keys). Push is off when unset. */
+  VAPID_PUBLIC_KEY: z.string().optional().default(""),
+  VAPID_PRIVATE_KEY: z.string().optional().default(""),
+  /** Contact for push services: mailto: or https: URL. Defaults to APP_URL. */
+  VAPID_SUBJECT: z.string().optional().default(""),
 });
 
 const parsed = schema.parse(process.env);

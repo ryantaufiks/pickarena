@@ -102,13 +102,32 @@ rate limited per IP and per IP+email (in-memory; use a shared store if you run s
 > The seed's demo accounts share a public password. On any internet-facing deployment, reset
 > their passwords (or suspend/delete them) from Admin → Users.
 
+## Push notifications
+
+Web Push (VAPID) through the service worker — no third-party service. Users opt in per device
+from **Account → Notifications** (also prompted on a confirmed booking; admins via the bell link).
+
+| Event | Who |
+| --- | --- |
+| Booking confirmed (payment received) | Player |
+| New booking | Everyone in the venue's organization |
+| Game starts within 60 min | Player (in-process scheduler, once per order) |
+| Cancelled by the venue / refunded / slot lost after hold expired | Player |
+
+* Needs `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` and https. Sends run after the response
+  (`after()`), never block or fail a booking; dead subscriptions (404/410) are pruned.
+* iPhone/iPad: only for the installed app (Share → Add to Home Screen, iOS 16.4+).
+* The service worker isn't registered by `pnpm dev`, so test push on a production build.
+* The reminder loop runs inside the server (single instance). With several instances, run
+  `sendDueReminders()` from one cron job instead.
+
 ## Deployment
 
 Production runs `next start` behind a reverse proxy or tunnel (this deployment: Cloudflare Tunnel →
 `127.0.0.1:3070`).
 
 ```bash
-pnpm install && pnpm prisma migrate deploy && pnpm build
+pnpm install && pnpm prisma migrate deploy && pnpm build   # first deploy; later: pnpm release
 cp deploy/pickarena.service ~/.config/systemd/user/   # adjust WorkingDirectory
 systemctl --user daemon-reload && systemctl --user enable --now pickarena
 loginctl enable-linger "$USER"                       # keep it running without a login session
@@ -116,7 +135,9 @@ loginctl enable-linger "$USER"                       # keep it running without a
 
 * Set `APP_URL` to the public https URL and a strong `AUTH_SECRET` (`openssl rand -hex 32`).
 * Cookies are `Secure` in production, so serve the site over https.
-* After pulling changes: `pnpm build && systemctl --user restart pickarena`. Logs: `journalctl --user -u pickarena -f`.
+* After pulling changes: `pnpm release` — installs, migrates, builds into `.next-release` while
+  the live build keeps serving, swaps, restarts, health-checks and rolls back on failure.
+  Logs: `journalctl --user -u pickarena -f`.
 * `pnpm dev` uses the same port — stop the service first if you need the dev server.
 
 ## Scripts

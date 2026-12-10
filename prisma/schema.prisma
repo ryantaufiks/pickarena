@@ -38,12 +38,29 @@ model User {
   passwordChangedAt  DateTime? @db.Timestamptz(3)
   lastLoginAt        DateTime? @db.Timestamptz(3)
 
-  memberships   OrgMember[]
-  orders        Order[]      @relation("OrderCustomer")
-  createdOrders Order[]      @relation("OrderCreatedBy")
-  courtBlocks   CourtBlock[]
-  auditActions  AuditLog[]   @relation("AuditActor")
-  auditEntries  AuditLog[]   @relation("AuditTarget")
+  memberships       OrgMember[]
+  orders            Order[]            @relation("OrderCustomer")
+  createdOrders     Order[]            @relation("OrderCreatedBy")
+  courtBlocks       CourtBlock[]
+  auditActions      AuditLog[]         @relation("AuditActor")
+  auditEntries      AuditLog[]         @relation("AuditTarget")
+  pushSubscriptions PushSubscription[]
+}
+
+/// A browser/device that opted in to Web Push for a user.
+model PushSubscription {
+  id         String   @id @default(cuid())
+  userId     String
+  endpoint   String   @unique
+  p256dh     String
+  auth       String
+  userAgent  String?
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  lastUsedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 /// Who did what to which account. Written by user-management and security actions.
@@ -237,6 +254,8 @@ model Order {
   paymentRequestId String?         @unique
   paymentUrl       String?
   paidAt           DateTime?       @db.Timestamptz(3)
+  /// Set once the "game starts soon" push has been sent.
+  reminderSentAt   DateTime?       @db.Timestamptz(3)
   expiresAt        DateTime        @db.Timestamptz(3)
   createdAt        DateTime        @default(now()) @db.Timestamptz(3)
 

@@ -4,6 +4,8 @@ import { PageBanner } from "@/components/layout/page-banner";
 import { hasAdminAccess } from "@/features/admin/access";
 import { logoutAction } from "@/features/auth/actions";
 import { requireUser } from "@/features/auth/session";
+import { NotificationSettings } from "@/features/notifications/components/notification-settings";
+import { env } from "@/lib/env";
 import { initials } from "@/lib/utils";
 
 export const metadata = { title: "Account" };
@@ -24,6 +26,7 @@ export default async function AccountPage() {
           <p className={row}><Mail className="size-5 text-court" />{user.email}</p>
           {user.phone && <p className={row}><Phone className="size-5 text-court" />{user.phone}</p>}
         </div>
+        <NotificationSettings publicKey={env.VAPID_PUBLIC_KEY} />
         <div className="divide-y overflow-hidden rounded-3xl bg-card ring-1 ring-border">
           <Link href="/account/security" className={row}>
             <ShieldCheck className="size-5 text-court" /><span className="flex-1">Profile &amp; security</span><ChevronRight className="size-4 text-muted-foreground" />
