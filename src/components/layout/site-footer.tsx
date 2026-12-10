@@ -17,6 +17,9 @@ export function SiteFooter() {
         </div>
         <div className="flex flex-col gap-2 text-sm">
           <p className="eyebrow mb-2 text-white">For venues</p>
+          <Link href="/for-venues" className="hover:text-white">Why PickArena</Link>
+          <Link href="/for-venues#security" className="hover:text-white">Security &amp; PDPA</Link>
+          <Link href="/for-venues#demo" className="hover:text-white">Request a demo</Link>
           <Link href="/admin" className="hover:text-white">Owner dashboard</Link>
           <span>Payments by HitPay</span>
           <span>Photos: Unsplash</span>

@@ -158,9 +158,14 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <p className="mt-4 max-w-md text-white/70">
             Multi-site scheduling, dynamic peak pricing and HitPay payouts straight to your account.
           </p>
-          <Link href="/admin" className="mt-8 inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 font-semibold text-ink transition hover:gap-3">
-            <Zap className="size-4" /> Open owner dashboard <ArrowRight className="size-4" />
-          </Link>
+          <div className="mt-8 flex flex-wrap items-center gap-5">
+            <Link href="/for-venues" className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 font-semibold text-ink transition hover:gap-3">
+              <Zap className="size-4" /> See how it works <ArrowRight className="size-4" />
+            </Link>
+            <Link href="/admin" className="text-sm font-medium text-white/70 underline-offset-4 hover:text-white hover:underline">
+              Already a partner? Sign in
+            </Link>
+          </div>
         </div>
       </section>
     </>

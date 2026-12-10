@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Building2, LogOut, Users } from "lucide-react";
+import { Bell, Building2, Inbox, LogOut, Users } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { logoutAction } from "@/features/auth/actions";
 import { cn } from "@/lib/utils";
@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 const TABS = [
   { href: "/admin", label: "Organizations", icon: Building2, exact: true },
   { href: "/admin/users", label: "Users", icon: Users, exact: false },
+  { href: "/admin/leads", label: "Leads", icon: Inbox, exact: false },
 ];
 
 /** Top bar for platform-level (super admin) pages. */

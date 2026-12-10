@@ -312,3 +312,26 @@ model WebhookEvent {
   verified   Boolean
   receivedAt DateTime @default(now()) @db.Timestamptz(3)
 }
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  CLOSED
+}
+
+/// "Request a demo" submissions from the For venues page.
+model Lead {
+  id        String     @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  company   String
+  courts    Int?
+  message   String?
+  status    LeadStatus @default(NEW)
+  /// PDPA: when the person agreed to be contacted about PickArena.
+  consentAt DateTime   @db.Timestamptz(3)
+  createdAt DateTime   @default(now()) @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+}
